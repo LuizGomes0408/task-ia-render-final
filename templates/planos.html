@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set active = "planos" %}
+{% block title %}Planos — TaskAI{% endblock %}
+{% block content %}
+<div class="ph">
+  <h1>Planos</h1>
+  <p>Veja os limites do seu plano atual e conheça as opções disponíveis</p>
+</div>
+
+<div class="plans">
+  <div class="plan {{ 'hl' if user.account_type=='comum' and user.plan!='pro' else '' }}">
+    <h3>Comum · Gratuito</h3>
+    <div class="pdesc">Para uso pessoal</div>
+    <div class="pprice">R$ 0 <span>/sempre</span></div>
+    <ul>
+      <li><i class="fa-solid fa-circle-check"></i> Tarefas ilimitadas</li>
+      <li><i class="fa-solid fa-circle-check"></i> {{ ai_limit_comum }} mensagens de IA por dia</li>
+      <li><i class="fa-solid fa-circle-check"></i> Relatório pessoal em .docx</li>
+      <li><i class="fa-solid fa-circle-check"></i> Histórico de conversas com a IA</li>
+    </ul>
+    {% if user.account_type=='comum' and user.plan!='pro' %}
+    <div class="demonote"><i class="fa-solid fa-check"></i> Este é o seu plano atual</div>
+    {% endif %}
+  </div>
+
+  <div class="plan {{ 'hl' if user.account_type=='corporativo' and user.plan!='pro' else '' }}">
+    <div class="ptag">Empresarial</div>
+    <h3>Corporativo · Gratuito</h3>
+    <div class="pdesc">Para pequenas equipes</div>
+    <div class="pprice">R$ 0 <span>/sempre</span></div>
+    <ul>
+      <li><i class="fa-solid fa-circle-check"></i> Tudo do plano Comum</li>
+      <li><i class="fa-solid fa-circle-check"></i> {{ ai_limit_corp }} mensagens de IA por dia</li>
+      <li><i class="fa-solid fa-circle-check"></i> Até {{ free_employee_limit }} funcionários na equipe</li>
+      <li><i class="fa-solid fa-circle-check"></i> Relatório da equipe em .docx</li>
+    </ul>
+    {% if user.account_type=='corporativo' and user.plan!='pro' %}
+    <div class="demonote"><i class="fa-solid fa-check"></i> Este é o seu plano atual</div>
+    {% endif %}
+  </div>
+
+  <div class="plan {{ 'hl' if user.plan=='pro' else '' }}" style="border-color:var(--acc)">
+    <div class="ptag">Recomendado</div>
+    <h3><i class="fa-solid fa-crown" style="color:#fbbf24;margin-right:5px"></i>Pro</h3>
+    <div class="pdesc">Sem limites, para apresentações e uso intenso</div>
+    <div class="pprice">R$ 0 <span>· ativação em modo demonstração</span></div>
+    <ul>
+      <li><i class="fa-solid fa-circle-check"></i> Mensagens de IA ilimitadas</li>
+      <li><i class="fa-solid fa-circle-check"></i> Funcionários ilimitados na equipe</li>
+      <li><i class="fa-solid fa-circle-check"></i> Relatórios avançados em .docx</li>
+      <li><i class="fa-solid fa-circle-check"></i> Suporte prioritário</li>
+    </ul>
+    {% if user.plan == 'pro' %}
+      <button class="btn bg bfull" onclick="doDowngrade(this)"><i class="fa-solid fa-rotate-left"></i> Voltar ao plano gratuito</button>
+    {% else %}
+      <button class="btn bp bfull" onclick="doUpgrade(this)"><i class="fa-solid fa-crown"></i> Ativar Pro</button>
+    {% endif %}
+    <div class="demonote"><i class="fa-solid fa-circle-info"></i> Ambiente de demonstração — nenhuma cobrança real é feita ao ativar este plano.</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function doUpgrade(btn){
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  const d=await api('POST','/api/plans/upgrade',{});
+  if(d.success){toast('Plano Pro ativado! (demonstração)','ok');setTimeout(()=>location.reload(),700);}
+  else{toast('Erro ao ativar plano.','err');btn.disabled=false;}
+}
+async function doDowngrade(btn){
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  const d=await api('POST','/api/plans/downgrade',{});
+  if(d.success){toast('Plano gratuito restaurado.','ok');setTimeout(()=>location.reload(),700);}
+  else{toast('Erro ao alterar plano.','err');btn.disabled=false;}
+}
+</script>
+{% endblock %}
